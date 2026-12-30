@@ -2,11 +2,24 @@
 
 所有函数均校验入参类型：仅接受 int/float，且排除 bool
 （因为 isinstance(True, int) 为 True），非法类型抛出 TypeError。
+
+异常语义（按校验顺序）：
+- 任何参数不是 int/float 或是 bool → TypeError；
+- div 除数为 0 → ValueError("除数不能为 0")（在类型校验通过后才校验）；
+- avg 的 nums 不是 list/tuple → TypeError；
+- avg 的 nums 为空 → ValueError("列表不能为空")；
+- avg 的元素含 bool/字符串等非 int/float → TypeError。
 """
+
+__all__ = ["add", "sub", "mul", "div", "power", "avg"]
 
 
 def _check_number(value, name):
-    """校验 value 是 int/float 且不是 bool，否则抛出 TypeError。"""
+    """校验 value 是 int/float 且不是 bool，否则抛出 TypeError。
+
+    特别排除 bool：Python 中 isinstance(True, int) 为 True，
+    若不显式排除会把 True/False 静默当作 1/0 参与运算。
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise TypeError(f"{name} 必须是 int 或 float，不能是 {type(value).__name__}")
 
