@@ -4,6 +4,8 @@ import unittest
 
 import calc
 
+BINARY_FUNCS = (calc.add, calc.sub, calc.mul, calc.div, calc.power)
+
 
 class TestCalc(unittest.TestCase):
     def test_add(self):
@@ -27,6 +29,58 @@ class TestCalc(unittest.TestCase):
     def test_div_by_zero(self):
         with self.assertRaises(ValueError):
             calc.div(1, 0)
+
+    def test_power(self):
+        self.assertEqual(calc.power(2, 3), 8)
+        self.assertEqual(calc.power(2, 0), 1)
+        self.assertEqual(calc.power(2, -1), 0.5)
+        self.assertEqual(calc.power(3, 2), 9)
+
+    def test_avg(self):
+        self.assertEqual(calc.avg([1, 2, 3]), 2.0)
+        self.assertEqual(calc.avg([2, 4]), 3.0)
+        self.assertEqual(calc.avg((1, 2, 3, 4)), 2.5)
+
+    def test_avg_empty_list(self):
+        with self.assertRaises(ValueError) as ctx:
+            calc.avg([])
+        self.assertEqual(str(ctx.exception), "列表不能为空")
+
+    def test_bool_input_raises_type_error(self):
+        bool_pairs = ((True, 1), (1, False), (True, False))
+        for func in BINARY_FUNCS:
+            for a, b in bool_pairs:
+                with self.subTest(func=func.__name__, a=a, b=b):
+                    with self.assertRaises(TypeError):
+                        func(a, b)
+        with self.assertRaises(TypeError):
+            calc.avg([True, 1])
+
+    def test_string_input_raises_type_error(self):
+        str_pairs = (("1", 1), (1, "1"), ("a", "b"))
+        for func in BINARY_FUNCS:
+            for a, b in str_pairs:
+                with self.subTest(func=func.__name__, a=a, b=b):
+                    with self.assertRaises(TypeError):
+                        func(a, b)
+        with self.assertRaises(TypeError):
+            calc.avg(["1", "2"])
+
+    def test_other_invalid_input_raises_type_error(self):
+        other_pairs = ((None, 1), ([1], 1))
+        for func in BINARY_FUNCS:
+            for a, b in other_pairs:
+                with self.subTest(func=func.__name__, a=a, b=b):
+                    with self.assertRaises(TypeError):
+                        func(a, b)
+        with self.assertRaises(TypeError):
+            calc.avg([1, None])
+
+    def test_avg_non_sequence_raises_type_error(self):
+        for bad in ("123", 123, None, {"a": 1}):
+            with self.subTest(nums=bad):
+                with self.assertRaises(TypeError):
+                    calc.avg(bad)
 
 
 if __name__ == "__main__":
