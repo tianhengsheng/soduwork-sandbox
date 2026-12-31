@@ -40,6 +40,10 @@ class TestCalc(unittest.TestCase):
         self.assertEqual(calc.avg([1, 2, 3]), 2.0)
         self.assertEqual(calc.avg([2, 4]), 3.0)
         self.assertEqual(calc.avg((1, 2, 3, 4)), 2.5)
+        # avg 恒返回 float（2 == 2.0 为真，必须显式断言类型才能证伪返回 int）
+        for nums in ([1, 2, 3], [2, 4], (1, 2, 3, 4), [3]):
+            with self.subTest(nums=nums):
+                self.assertIsInstance(calc.avg(nums), float)
 
     def test_avg_float_elements(self):
         result = calc.avg([1.5, 2.5])
@@ -52,6 +56,10 @@ class TestCalc(unittest.TestCase):
     def test_avg_non_leading_bool_raises_type_error(self):
         with self.assertRaises(TypeError):
             calc.avg([1, True])
+        with self.assertRaises(TypeError):
+            calc.avg([1, 2, True])
+        with self.assertRaises(TypeError):
+            calc.avg([1.0, 2.0, True])
 
     def test_avg_empty_list(self):
         with self.assertRaises(ValueError) as ctx:
@@ -112,6 +120,14 @@ class TestCalc(unittest.TestCase):
         self.assertEqual(result, 2.0)
         self.assertIsInstance(result, float)
 
+    def test_median_mixed_int_float(self):
+        result = calc.median([1, 2, 3.0, 4])
+        self.assertEqual(result, 2.5)
+        self.assertIsInstance(result, float)
+        result = calc.median((0.5, 1, 2))
+        self.assertEqual(result, 1)
+        # 奇数长度原样返回中间元素（混合 int/float 时不强转类型）
+
     def test_median_empty_list_raises_value_error(self):
         with self.assertRaises(ValueError) as ctx:
             calc.median([])
@@ -125,6 +141,10 @@ class TestCalc(unittest.TestCase):
             calc.median([1, True, 2])
         with self.assertRaises(TypeError):
             calc.median((True,))
+        with self.assertRaises(TypeError):
+            calc.median([1, 2, True])
+        with self.assertRaises(TypeError):
+            calc.median([1.0, 2.0, True])
 
     def test_median_string_element_raises_type_error(self):
         with self.assertRaises(TypeError):
@@ -142,6 +162,13 @@ class TestCalc(unittest.TestCase):
         nums = [3, 1, 2]
         calc.median(nums)
         self.assertEqual(nums, [3, 1, 2])
+        # 偶数长度、含重复、较长乱序的列表同样不得被篡改
+        nums = [9, 2, 7, 2, -1, 4, 100, 4]
+        snapshot = list(nums)
+        calc.median(nums)
+        self.assertEqual(nums, snapshot)
+        # tuple 输入不报错且语义一致
+        self.assertEqual(calc.median((3, 1, 2)), 2)
 
 
 if __name__ == "__main__":

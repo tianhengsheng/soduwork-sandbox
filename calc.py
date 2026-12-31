@@ -4,6 +4,8 @@
 为 True 的陷阱在此规避）；非法类型一律抛出 TypeError。
 """
 
+__all__ = ["add", "sub", "mul", "div", "power", "avg", "median"]
+
 
 def _check_number(x, name):
     """校验 x 是 int/float 且不是 bool，否则抛出 TypeError。"""
@@ -61,10 +63,7 @@ def avg(nums):
     _check_number_sequence(nums)
     if not nums:
         raise ValueError("列表不能为空")
-    total = 0
-    for x in nums:
-        total += x
-    return total / len(nums)
+    return sum(nums) / len(nums)
 
 
 def median(nums):
