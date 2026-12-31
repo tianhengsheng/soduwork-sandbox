@@ -41,6 +41,14 @@ class TestCalc(unittest.TestCase):
         self.assertEqual(calc.avg([2, 4]), 3.0)
         self.assertEqual(calc.avg((1, 2, 3, 4)), 2.5)
 
+    def test_avg_float_elements(self):
+        self.assertEqual(calc.avg([1.5, 2.5]), 2.0)
+        self.assertEqual(calc.avg((0.5, 1.0, 2.5)), 4.0 / 3)
+
+    def test_avg_non_leading_bool_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            calc.avg([1, True])
+
     def test_avg_empty_list(self):
         with self.assertRaises(ValueError) as ctx:
             calc.avg([])
@@ -81,6 +89,46 @@ class TestCalc(unittest.TestCase):
             with self.subTest(nums=bad):
                 with self.assertRaises(TypeError):
                     calc.avg(bad)
+
+    def test_median_odd_length(self):
+        self.assertEqual(calc.median([3, 1, 2]), 2)
+        self.assertEqual(calc.median((5,)), 5)
+
+    def test_median_even_length_returns_float(self):
+        result = calc.median([1, 2, 3, 4])
+        self.assertEqual(result, 2.5)
+        self.assertIsInstance(result, float)
+
+    def test_median_float_elements(self):
+        self.assertEqual(calc.median([0.5, 1.5, 2.5]), 1.5)
+        result = calc.median([0.5, 1.5, 2.5, 3.5])
+        self.assertEqual(result, 2.0)
+        self.assertIsInstance(result, float)
+
+    def test_median_empty_list_raises_value_error(self):
+        with self.assertRaises(ValueError) as ctx:
+            calc.median([])
+        self.assertEqual(str(ctx.exception), "列表不能为空")
+        with self.assertRaises(ValueError) as ctx:
+            calc.median(())
+        self.assertEqual(str(ctx.exception), "列表不能为空")
+
+    def test_median_bool_element_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            calc.median([1, True, 2])
+        with self.assertRaises(TypeError):
+            calc.median((True,))
+
+    def test_median_string_element_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            calc.median(["1", "2"])
+        with self.assertRaises(TypeError):
+            calc.median("123")
+
+    def test_median_does_not_mutate_input(self):
+        nums = [3, 1, 2]
+        calc.median(nums)
+        self.assertEqual(nums, [3, 1, 2])
 
 
 if __name__ == "__main__":
