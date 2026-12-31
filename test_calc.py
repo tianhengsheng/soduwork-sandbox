@@ -42,8 +42,12 @@ class TestCalc(unittest.TestCase):
         self.assertEqual(calc.avg((1, 2, 3, 4)), 2.5)
 
     def test_avg_float_elements(self):
-        self.assertEqual(calc.avg([1.5, 2.5]), 2.0)
-        self.assertEqual(calc.avg((0.5, 1.0, 2.5)), 4.0 / 3)
+        result = calc.avg([1.5, 2.5])
+        self.assertEqual(result, 2.0)
+        self.assertIsInstance(result, float)
+        result = calc.avg((0.5, 1.0, 2.5))
+        self.assertEqual(result, 4.0 / 3)
+        self.assertIsInstance(result, float)
 
     def test_avg_non_leading_bool_raises_type_error(self):
         with self.assertRaises(TypeError):
@@ -52,6 +56,9 @@ class TestCalc(unittest.TestCase):
     def test_avg_empty_list(self):
         with self.assertRaises(ValueError) as ctx:
             calc.avg([])
+        self.assertEqual(str(ctx.exception), "列表不能为空")
+        with self.assertRaises(ValueError) as ctx:
+            calc.avg(())
         self.assertEqual(str(ctx.exception), "列表不能为空")
 
     def test_bool_input_raises_type_error(self):
@@ -124,6 +131,12 @@ class TestCalc(unittest.TestCase):
             calc.median(["1", "2"])
         with self.assertRaises(TypeError):
             calc.median("123")
+
+    def test_median_non_sequence_raises_type_error(self):
+        for bad in ("123", 123, None, {"a": 1}):
+            with self.subTest(nums=bad):
+                with self.assertRaises(TypeError):
+                    calc.median(bad)
 
     def test_median_does_not_mutate_input(self):
         nums = [3, 1, 2]
